@@ -3,13 +3,16 @@
 A personalized, interactive digital love-story birthday website built with **React**, **Vite**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Lucide React**.
 
 ## Included Scenes
-1. **Magical Welcome Screen** — Starry twilight backdrop, floating petals & hearts, interactive wax-sealed envelope, and `"Open Your Surprise ❤️"` trigger that unlocks optional music.
-2. **Birthday Hero** — Glowing typography, optional age/countdown display, illustrated birthday cake, and smooth chapter navigation.
-3. **Our Beautiful Memories** — Warm cream scrapbook timeline with matted frames and an accessible click-to-expand photo lightbox (keyboard arrow & `Esc` support).
-4. **100 Little Reasons Why I Love You** — Random spotlight reveal plus interactive 3D card-flip keepsake deck.
-5. **A Personal Love Letter** — Sealed envelope opening into a textured handwritten letter with a typewriter animation, skip, and replay controls.
-6. **Interactive Birthday Cake** — Glowing flickering candles that blow out with rising smoke wisps, sparkle halo, confetti burst, and relight option.
-7. **The Final Surprise** — Emotional closing message, wrapped luxury gift box, grand confetti burst, glowing pulsing heart, and replay button.
+1. **Secret Passcode Gate** — 4-digit keypad unlock (`passcodeHash` SHA-256 digest stored instead of plain text). *Note: A frontend-only passcode screen is a romantic keepsake gate, not secure authentication.*
+2. **Magical Welcome Envelope** — Starry twilight sky, floating petals & hearts, wax-sealed envelope, and synchronous tap-to-play audio.
+3. **Birthday Hero** — Glowing typography, optional age/countdown display, illustrated birthday cake medallion.
+4. **Our Story Timeline** — Vertical romantic timeline featuring your real dates (`31 Dec 2022`, `25 Feb 2023`, `2 May`, `Today`).
+5. **Our Polaroid Scrapbook** — Heirloom Date Polaroid cards (no stock photos!) with a native `<dialog>` lightbox, mobile touch swipe, and optional real-photo slots.
+6. **100 Little Reasons Why I Love You** — Random spotlight reveal + iOS-safe 3D card-flip keepsake deck.
+7. **A Personal Love Letter** — Wax-sealed envelope opening into gold-filigree parchment with typewriter text, optional soft typewriter chime SFX, skip, and replay.
+8. **Interactive Birthday Cake** — 5 flickering candles, `"Make a Wish ✨"`, smoke wisps, confetti burst, and relight option.
+9. **Hidden Gift Surprise** — Animated ribbon gift box whose lid opens to reveal a glowing heart, heartfelt message, and optional favorite photo slot.
+10. **Cinematic Finale** — Sequenced 7-step finale: dims sky → glowing stars → floating hearts → personal message → large `"I Love You ❤️"` → grand confetti burst → final wish & replay.
 
 ---
 

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FastForward, Heart, MailOpen, RotateCcw } from 'lucide-react';
+import { FastForward, Heart, MailOpen, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { defaultViewport, fadeUpVariant, ROMANTIC_EASE } from '../animations/variants';
 import type { BirthdayConfig } from '../config/birthdayConfig';
 import { FloatingHearts } from './FloatingHearts';
@@ -14,21 +14,66 @@ interface LoveLetterProps {
 export function LoveLetter({ config, reducedMotion = false }: LoveLetterProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [charCount, setCharCount] = useState(0);
+  const [sfxEnabled, setSfxEnabled] = useState(false);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const lastTickRef = useRef(0);
 
   const fullText = useMemo(() => config.letter.paragraphs.join('\n\n'), [config.letter.paragraphs]);
   const effectiveCharCount = reducedMotion ? fullText.length : charCount;
   const isTypingDone = effectiveCharCount >= fullText.length;
 
+  const playSoftTick = useCallback(() => {
+    if (!sfxEnabled || reducedMotion) return;
+    const nowMs = Date.now();
+    if (nowMs - lastTickRef.current < 85) return;
+    lastTickRef.current = nowMs;
+
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioCtx();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(760 + (nowMs % 140), now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.018, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  }, [reducedMotion, sfxEnabled]);
+
   useEffect(() => {
     if (!isOpen || reducedMotion || charCount >= fullText.length) return;
 
-    const delay = fullText[charCount] === '\n' ? 46 : 22;
+    const ch = fullText[charCount] ?? '';
+    const delay = ch === '\n' ? 50 : 24;
     const timer = window.setTimeout(() => {
+      if (ch.trim().length > 0) playSoftTick();
       setCharCount((prev) => Math.min(prev + 2, fullText.length));
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [isOpen, charCount, fullText, reducedMotion]);
+  }, [isOpen, charCount, fullText, reducedMotion, playSoftTick]);
+
+  useEffect(() => {
+    return () => {
+      if (audioCtxRef.current) {
+        audioCtxRef.current.close().catch(() => {});
+      }
+    };
+  }, []);
 
   const handleOpenLetter = () => {
     setIsOpen(true);
@@ -54,10 +99,11 @@ export function LoveLetter({ config, reducedMotion = false }: LoveLetterProps) {
       {/* Romantic Warm Candlelit Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose/20 blur-[130px]"
+        className="pointer-events-none absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose/22 blur-[130px]"
       />
 
-      {isOpen && <FloatingHearts variant="dark" density="subtle" />}
+      {/* Rose petals drifting behind the open letter */}
+      {isOpen && <FloatingHearts variant="dark" density="normal" />}
 
       <div className="relative z-10 mx-auto max-w-3xl">
         {/* Heading */}
@@ -163,7 +209,7 @@ export function LoveLetter({ config, reducedMotion = false }: LoveLetterProps) {
                 <button
                   type="button"
                   onClick={handleOpenLetter}
-                  className="mt-9 inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-blush/45 bg-gradient-to-r from-rose-deep via-rose to-[#d75e80] px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-[0_16px_40px_-10px_rgba(199,65,102,0.72)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_48px_-10px_rgba(232,146,170,0.76)] active:scale-[0.98] sm:text-base"
+                  className="mt-9 inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border border-blush/45 bg-gradient-to-r from-rose-deep via-rose to-[#d75e80] px-8 py-4 text-sm font-semibold tracking-wide text-white shadow-[0_16px_40px_-10px_rgba(199,65,102,0.72)] transition hover:-translate-y-0.5 hover:shadow-[0_22px_48px_-10px_rgba(232,146,170,0.76)] active:scale-[0.98] sm:text-base"
                 >
                   {config.letter.openButtonLabel}
                 </button>
@@ -178,11 +224,12 @@ export function LoveLetter({ config, reducedMotion = false }: LoveLetterProps) {
                 aria-label="Personal love letter"
               >
                 {/* Delicate Gold Filigree Corner Accents */}
-                <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 border-t border-l border-gold/65 rounded-tl-md" />
-                <span aria-hidden="true" className="pointer-events-none absolute top-3.5 right-3.5 h-5 w-5 border-t border-r border-gold/65 rounded-tr-md" />
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-5 w-5 border-b border-l border-gold/65 rounded-bl-md" />
-                <span aria-hidden="true" className="pointer-events-none absolute right-3.5 bottom-3.5 h-5 w-5 border-r border-b border-gold/65 rounded-br-md" />
-                {/* Delicate top wax heart accent */}
+                <span aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3.5 h-5 w-5 rounded-tl-md border-t border-l border-gold/65" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-3.5 right-3.5 h-5 w-5 rounded-tr-md border-t border-r border-gold/65" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-3.5 left-3.5 h-5 w-5 rounded-bl-md border-b border-l border-gold/65" />
+                <span aria-hidden="true" className="pointer-events-none absolute right-3.5 bottom-3.5 h-5 w-5 rounded-br-md border-r border-b border-gold/65" />
+
+                {/* Top wax heart divider */}
                 <div className="mb-8 flex items-center justify-center gap-4">
                   <span className="h-[1px] w-16 bg-gradient-to-r from-transparent to-rose/40" />
                   <div className="wax-seal flex h-10 w-10 items-center justify-center rounded-full">
@@ -191,7 +238,7 @@ export function LoveLetter({ config, reducedMotion = false }: LoveLetterProps) {
                   <span className="h-[1px] w-16 bg-gradient-to-l from-transparent to-rose/40" />
                 </div>
 
-                <div className="space-y-4 font-script text-[23px] leading-[1.46] text-[#3e2230] sm:space-y-5 sm:text-[31px]">
+                <div className="space-y-4 font-script text-[23px] leading-[1.48] text-[#3e2230] sm:space-y-5 sm:text-[31px]">
                   {visibleParagraphs.map((para, idx) => (
                     <p key={idx} className="whitespace-pre-wrap">
                       {para}
@@ -220,7 +267,7 @@ export function LoveLetter({ config, reducedMotion = false }: LoveLetterProps) {
                   </p>
                 </motion.div>
 
-                {/* Subtle Reading Controls */}
+                {/* Subtle Reading & Optional Typewriter Chime Controls */}
                 <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-rose/10 pt-5 text-xs">
                   <button
                     type="button"
@@ -229,7 +276,21 @@ export function LoveLetter({ config, reducedMotion = false }: LoveLetterProps) {
                   >
                     Fold envelope back
                   </button>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSfxEnabled((s) => !s)}
+                      aria-label={sfxEnabled ? 'Mute typewriter sound' : 'Enable soft typewriter sound'}
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rose/20 bg-white/75 px-3 py-1.5 font-medium text-ink-muted transition hover:text-rose-deep"
+                    >
+                      {sfxEnabled ? (
+                        <Volume2 className="h-3 w-3 text-rose" aria-hidden="true" />
+                      ) : (
+                        <VolumeX className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      {sfxEnabled ? 'SFX On' : 'SFX Off'}
+                    </button>
+
                     {!isTypingDone ? (
                       <button
                         type="button"

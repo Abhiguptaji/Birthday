@@ -1,30 +1,48 @@
 // =====================================================================
 //  CENTRALIZED BIRTHDAY PERSONALIZATION CONFIG
-//  Edit the values below to personalize every word, photo, and song!
-//  No real names, dates, or memories have been invented — everything
-//  marked [EDIT] is a friendly placeholder ready for your personal touch.
+//  Edit every date, caption, letter line, reason, gift message & song
+//  in this single file.
+//
+//  REAL DATES PROVIDED BY YOU:
+//    - 31 Dec 2022  (Relationship started)
+//    - 25 Feb 2023  (We met again)
+//    - 2 May        (Creating memories — no year assumed)
+//  No real photos, names, or extra memories have been invented.
+//  Add your own photos anytime by importing them from src/assets/images/.
 // =====================================================================
 
-import memoryBouquet from '../assets/images/memory-1-bouquet.jpg';
-import memorySunset from '../assets/images/memory-2-sunset.jpg';
-import memoryLights from '../assets/images/memory-3-lights.jpg';
-import memoryCoffee from '../assets/images/memory-4-coffee.jpg';
-import memoryStars from '../assets/images/memory-5-stars.jpg';
-import memorySparklers from '../assets/images/memory-6-sparklers.jpg';
+import ourSong from '../assets/music/our-song.mp3';
 
-// Optional: To use your own background song, place an MP3 in src/assets/music/,
-// uncomment the line below, and set `audioSrc: ourSong` inside `music`.
-// import ourSong from '../assets/music/our-song.mp3';
+// Optional: When you have real photos, put them in src/assets/images/ and
+// import them here, e.g.:
+// import firstPhoto from '../assets/images/our-photo.jpg';
+
+export interface StoryEntry {
+  id: string;
+  dateLabel: string;
+  dayBig: string;
+  monthYear: string;
+  title: string;
+  note: string;
+  /** Optional real photo — displays automatically instead of the date emblem */
+  image?: string;
+  alt?: string;
+  palette: 'rose' | 'lavender' | 'gold' | 'burgundy';
+}
 
 export interface MemoryItem {
   id: string;
-  image: string;
+  /** Optional real photo — leave undefined for a refined heirloom Date Polaroid */
+  image?: string;
   alt: string;
+  dayBig: string;
+  monthYear: string;
+  dateLabel: string;
   tag: string;
   title: string;
   caption: string;
   story: string;
-  aspect: 'portrait' | 'landscape';
+  palette: 'rose' | 'lavender' | 'gold' | 'burgundy';
 }
 
 export interface ReasonItem {
@@ -33,21 +51,39 @@ export interface ReasonItem {
   detail: string;
 }
 
+export interface MusicTrack {
+  id: string;
+  title: string;
+  artist?: string;
+  /** Leave empty ('') to use the gentle built-in Web Audio music-box lullaby */
+  audioSrc: string;
+}
+
 export interface MusicConfig {
   enabled: boolean;
-  /** Leave empty ('') to use the gentle built-in music-box lullaby. */
-  audioSrc: string;
-  title: string;
+  defaultTrackId: string;
   volume: number;
+  tracks: MusicTrack[];
 }
 
 export interface PasscodeConfig {
   enabled: boolean;
-  /** 4-digit secret code (DDMM format) */
-  code: string;
+  /** Number of digits expected by the keypad */
+  length: number;
+  /**
+   * SHA-256 hex digest of your passcode so it is not stored in plain text
+   * inside this config file. Note: a frontend-only gate is a romantic
+   * keepsake lock, NOT secure authentication.
+   *
+   * To generate a new hash in PowerShell:
+   *   $h=[Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes("YOURCODE"))
+   *   ($h|ForEach-Object{$_.ToString("x2")})-join""
+   */
+  passcodeHash: string;
   title: string;
   subtitle: string;
   wrongMessage: string;
+  emptyMessage: string;
 }
 
 export interface BirthdayConfig {
@@ -55,9 +91,7 @@ export interface BirthdayConfig {
   herName: string;
   /** [EDIT] Your name or nickname */
   myName: string;
-  /** Optional secret passcode gate before the surprise opens */
   passcode: PasscodeConfig;
-  /** Optional custom accent colors (reflected as CSS variables) */
   colors: {
     primary: string;
     roseDeep: string;
@@ -78,12 +112,18 @@ export interface BirthdayConfig {
     headlineAccent: string;
     leadLine: string;
     description: string;
-    /** Optional: set to e.g. 22 to display her age. Leave null to hide. */
+    /** Optional: set e.g. 22 to show her age. Leave null to hide. */
     age: number | null;
-    /** Optional ISO date like '2026-12-30' for a live birthday countdown. Leave null to hide. */
+    /** Optional ISO date like '2026-12-31' for countdown. Leave null to hide. */
     birthdayDate: string | null;
     cakeNote: string;
     ctaLabel: string;
+  };
+  story: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    entries: StoryEntry[];
   };
   memories: {
     eyebrow: string;
@@ -112,26 +152,41 @@ export interface BirthdayConfig {
     buttonLabel: string;
     wishGrantedMessage: string;
   };
+  hiddenGift: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    buttonLabel: string;
+    revealTitle: string;
+    revealMessage: string;
+    /** Optional favorite photo to appear inside the opened gift box */
+    favoritePhoto?: string;
+    favoritePhotoCaption?: string;
+    continueLabel: string;
+  };
   finalSurprise: {
     eyebrow: string;
     openingLines: string[];
-    buttonLabel: string;
     loveStatement: string;
-    giftMessage: string;
+    finalWish: string;
+    replayLabel: string;
   };
 }
 
 export const birthdayConfig: BirthdayConfig = {
   // [EDIT] Replace with her name & your name
   herName: 'My Love',
-  myName: 'Yours Always',
+  myName: 'Your Name',
 
   passcode: {
     enabled: true,
-    code: '3112', // [EDIT] 4-digit password in DDMM format
+    length: 4,
+    // SHA-256 hash for your chosen DDMM code (not stored in plain text)
+    passcodeHash: '5ad4fca71d720f79036d7ba27b999f6a423d69b57877558d43e5d6bdd7b7a8a9',
     title: 'Unlock Your Surprise',
     subtitle: 'Password is when we start our journey DDMM (datemonth)',
     wrongMessage: "Not quite, my love — try the date & month we started our journey 💕",
+    emptyMessage: 'Enter all 4 digits to unlock your surprise.',
   },
 
   colors: {
@@ -145,15 +200,28 @@ export const birthdayConfig: BirthdayConfig = {
 
   music: {
     enabled: true,
-    audioSrc: '', // [EDIT] Set to imported MP3 (e.g. `ourSong`) to replace built-in lullaby
-    title: 'Music Box Lullaby',
-    volume: 0.45,
+    defaultTrackId: 'our-song',
+    volume: 0.65,
+    tracks: [
+      {
+        id: 'our-song',
+        title: 'Our Song',
+        artist: 'Selected for you',
+        audioSrc: ourSong,
+      },
+      {
+        id: 'music-box',
+        title: 'Music Box Lullaby',
+        artist: 'Soft instrumental',
+        audioSrc: '',
+      },
+    ],
   },
 
   welcome: {
     headline: 'I made something special for you...',
     subtitle:
-      'A quiet little corner of the internet filled with warmth, gratitude, and everything I want you to feel today.',
+      'A quiet little corner of the internet filled with our dates, warmth, and everything I want you to feel today.',
     buttonLabel: 'Open Your Surprise ❤️',
   },
 
@@ -164,89 +232,120 @@ export const birthdayConfig: BirthdayConfig = {
     leadLine: 'You make my world more beautiful just by being in it.',
     description:
       'Today is all about you, your smile, your happiness, and all the beautiful things that make you special.',
-    age: null, // [EDIT] Optional: e.g. 23
-    birthdayDate: null, // [EDIT] Optional: e.g. '2026-12-25'
+    age: null,
+    birthdayDate: null,
     cakeNote: 'Just for you, today & always',
-    ctaLabel: "There's More for You ✨",
+    ctaLabel: 'Walk Through Our Story ✨',
+  },
+
+  story: {
+    eyebrow: 'Chapter One · Our Story',
+    title: 'The Dates That Changed Everything',
+    subtitle:
+      'A few dates that live softly in my heart — with room ready for every new chapter and photo we add.',
+    entries: [
+      {
+        id: 'story-start',
+        dateLabel: '31 Dec 2022',
+        dayBig: '31',
+        monthYear: 'DEC 2022',
+        title: 'Our Journey Began',
+        note: 'The date our story officially started — the very beginning of everything we share today.',
+        palette: 'burgundy',
+      },
+      {
+        id: 'story-reunion',
+        dateLabel: '25 Feb 2023',
+        dayBig: '25',
+        monthYear: 'FEB 2023',
+        title: 'We Met Again',
+        note: 'The day we came back together — a moment I will always hold close.',
+        palette: 'rose',
+      },
+      {
+        id: 'story-memories',
+        dateLabel: '2 May',
+        dayBig: '02',
+        monthYear: 'MAY',
+        title: 'Creating Memories',
+        note: 'Turning ordinary moments into keepsakes I never want to forget.',
+        palette: 'lavender',
+      },
+      {
+        id: 'story-today',
+        dateLabel: 'Today',
+        dayBig: '♥',
+        monthYear: 'YOUR DAY',
+        title: 'Today, Celebrating You',
+        note: 'Honoring your smile, your heart, and every beautiful chapter still waiting for us.',
+        palette: 'gold',
+      },
+    ],
   },
 
   memories: {
-    eyebrow: 'Chapter One · Keepsakes',
-    title: 'Our Beautiful Memories',
+    eyebrow: 'Chapter Two · Date Keepsakes',
+    title: 'Our Polaroid Scrapbook',
     subtitle:
-      'Every frame below is waiting to hold our favorite real moments — tap any photo to view it up close.',
+      'No stock photos here — just our real meaningful dates saved in keepsake frames. Tap any card to open it up close, swipe on your phone, or drop in real photos whenever you like.',
     items: [
       {
-        id: 'memory-1',
-        image: memoryBouquet,
-        alt: 'Blush garden roses and lavender wrapped in cream silk ribbon',
-        tag: 'Placeholder · Frame 01',
-        title: 'Little Gestures & Soft Mornings',
-        caption: '[Replace with your caption for this favorite photo]',
+        id: 'mem-31-dec',
+        alt: 'Keepsake date card for 31 December 2022',
+        dayBig: '31',
+        monthYear: 'DECEMBER 2022',
+        dateLabel: '31 Dec 2022',
+        tag: 'Beginning',
+        title: 'The Day We Started',
+        caption: 'Where our story quietly turned into us.',
         story:
-          'Add the story behind one of your favorite moments together — where you were, what made you laugh, or what you remember most vividly.',
-        aspect: 'portrait',
+          'This frame is kept just for 31 Dec 2022 — the day our journey began. Whenever you have a photo from this chapter, drop it into src/assets/images/ and it will slip right inside this Polaroid.',
+        palette: 'burgundy',
       },
       {
-        id: 'memory-2',
-        image: memorySunset,
-        alt: 'Golden hour picnic overlooking pastel pink and lavender sunset clouds',
-        tag: 'Placeholder · Frame 02',
-        title: 'Golden Hour Skies',
-        caption: '[Replace with a sweet memory from a sunset or trip together]',
+        id: 'mem-25-feb',
+        alt: 'Keepsake date card for 25 February 2023',
+        dayBig: '25',
+        monthYear: 'FEBRUARY 2023',
+        dateLabel: '25 Feb 2023',
+        tag: 'Together Again',
+        title: 'When We Met Again',
+        caption: 'A date worth framing forever.',
         story:
-          'Whether it was a long walk, a spontaneous outing, or simply watching the sky change colors together, write a line that brings her right back.',
-        aspect: 'landscape',
+          'Reserved for 25 Feb 2023 — the day we met again. You can add a personal sentence or favorite photo whenever you are ready.',
+        palette: 'rose',
       },
       {
-        id: 'memory-3',
-        image: memoryLights,
-        alt: 'Evening terrace lit with warm fairy lights under a twilight lavender sky',
-        tag: 'Placeholder · Frame 03',
-        title: 'Evenings That Glowed',
-        caption: '[Replace with a memory from a special evening out]',
+        id: 'mem-2-may',
+        alt: 'Keepsake date card for 2 May',
+        dayBig: '02',
+        monthYear: 'MAY',
+        dateLabel: '2 May',
+        tag: 'Memories',
+        title: 'Creating Memories',
+        caption: 'Little moments that mean the most.',
         story:
-          'Replace this note with a moment when time seemed to slow down — a dinner, a celebration, or just talking under warm lights.',
-        aspect: 'portrait',
+          'Saved for 2 May and the memories we created together. Add the year, a favorite photo, or a personal note anytime inside birthdayConfig.ts.',
+        palette: 'lavender',
       },
       {
-        id: 'memory-4',
-        image: memoryCoffee,
-        alt: 'Two latte cups with foam hearts beside a cream envelope sealed with red wax',
-        tag: 'Placeholder · Frame 04',
-        title: 'Quiet Coffee & Conversations',
-        caption: '[Replace with a caption about your everyday favorite moments]',
+        id: 'mem-today',
+        alt: 'Keepsake date card celebrating your birthday',
+        dayBig: '∞',
+        monthYear: 'STILL TO COME',
+        dateLabel: 'Today & Always',
+        tag: 'Birthday',
+        title: 'Today, Celebrating You',
+        caption: 'Holding space for every photo ahead.',
         story:
-          'Sometimes the best memories are the simplest ones — laughing over coffee, sharing music, and talking about everything and nothing.',
-        aspect: 'landscape',
-      },
-      {
-        id: 'memory-5',
-        image: memoryStars,
-        alt: 'Calm coastal twilight horizon shimmering beneath a canopy of twinkling stars',
-        tag: 'Placeholder · Frame 05',
-        title: 'Under the Quiet Stars',
-        caption: '[Replace with a memory or dream you both share]',
-        story:
-          'Add a note about a late-night talk, a wish you made together, or an adventure you cannot wait to take next.',
-        aspect: 'landscape',
-      },
-      {
-        id: 'memory-6',
-        image: memorySparklers,
-        alt: 'Glowing golden sparklers and floating rose petals against a warm twilight backdrop',
-        tag: 'Placeholder · Frame 06',
-        title: 'To Every Year Ahead',
-        caption: '[Replace with a birthday toast or favorite recent photo]',
-        story:
-          'Here is to all the photos we have not taken yet, the places waiting for us, and all the smiles still to come.',
-        aspect: 'portrait',
+          'Some of our best memories have not even happened yet. Here is to filling this scrapbook together — one smile, one date, and one frame at a time.',
+        palette: 'gold',
       },
     ],
   },
 
   reasons: {
-    eyebrow: 'Chapter Two · From the Heart',
+    eyebrow: 'Chapter Three · From the Heart',
     title: '100 Little Reasons Why I Love You ❤️',
     subtitle:
       'Tap any card to flip it open, or draw a random reason from the deck. Every entry is easy to personalize with your own words.',
@@ -304,7 +403,7 @@ export const birthdayConfig: BirthdayConfig = {
       {
         id: 'r11',
         title: 'The way ordinary days feel special',
-        detail: 'Even the simplest errand becomes a memory when you are beside me.',
+        detail: 'Even the simplest moment becomes a memory when you are beside me.',
       },
       {
         id: 'r12',
@@ -315,7 +414,7 @@ export const birthdayConfig: BirthdayConfig = {
   },
 
   letter: {
-    eyebrow: 'Chapter Three · Sealed With Love',
+    eyebrow: 'Chapter Four · Sealed With Love',
     title: 'A Personal Love Letter',
     subtitle: 'Tap the wax seal to unfold the letter written just for your birthday.',
     openButtonLabel: 'Open My Heart 💌',
@@ -332,7 +431,7 @@ export const birthdayConfig: BirthdayConfig = {
   },
 
   cake: {
-    eyebrow: 'Chapter Four · Make a Wish',
+    eyebrow: 'Chapter Five · Make a Wish',
     title: 'Your Birthday Cake',
     subtitle:
       'Every glowing candle holds a wish for your happiness, your dreams, and the year ahead.',
@@ -340,16 +439,28 @@ export const birthdayConfig: BirthdayConfig = {
     wishGrantedMessage: 'May all your wishes come true, my love ❤️',
   },
 
+  hiddenGift: {
+    eyebrow: 'Chapter Six · A Hidden Surprise',
+    title: 'One Gift Waiting For You',
+    subtitle: 'There is something tucked softly inside — tap the ribbon to open it.',
+    buttonLabel: 'Open Your Gift Box 🎁',
+    revealTitle: 'My Favorite Place Is With You',
+    revealMessage:
+      'From 31 Dec 2022 to 25 Feb 2023, to 2 May, and every quiet day in between — thank you for filling my life with warmth, laughter, and meaning. You are truly one of a kind.',
+    // Optional: set `favoritePhoto` to an imported image to reveal a photo inside the gift!
+    // favoritePhoto: myFavPhoto,
+    favoritePhotoCaption: 'A keepsake note, always yours',
+    continueLabel: 'Step Into the Finale ✨',
+  },
+
   finalSurprise: {
-    eyebrow: 'Final Chapter · Just One More Thing',
+    eyebrow: 'Final Scene · Always & Forever',
     openingLines: [
       'If I could give you one thing in this world, it would be the ability to see yourself through my eyes.',
       'Then you would know how beautiful, precious, and special you truly are to me.',
-      'Happy Birthday, My Love ❤️',
     ],
-    buttonLabel: 'Open Your Final Gift',
     loveStatement: 'I Love You ❤️',
-    giftMessage:
-      'Thank you for being my favorite person, my softest calm, and my brightest joy. May this next chapter of your life be overflowing with love, laughter, and everything your heart hopes for.',
+    finalWish: 'May every dream you carry bloom softly into reality. Happy Birthday, My Love.',
+    replayLabel: 'Replay Our Story',
   },
 };

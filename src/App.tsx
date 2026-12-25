@@ -10,19 +10,23 @@ import { NavigationDots, type SectionLink } from './components/NavigationDots';
 import { PasscodeLock } from './components/PasscodeLock';
 import { WelcomeScreen } from './components/WelcomeScreen';
 import { BirthdayHero } from './components/BirthdayHero';
+import { OurStory } from './components/OurStory';
 import { MemoryGallery } from './components/MemoryGallery';
 import { LoveReasons } from './components/LoveReasons';
 import { LoveLetter } from './components/LoveLetter';
 import { BirthdayCake } from './components/BirthdayCake';
+import { HiddenGift } from './components/HiddenGift';
 import { FinalSurprise } from './components/FinalSurprise';
 
 const SECTION_LINKS: SectionLink[] = [
   { id: 'hero', label: 'Birthday' },
-  { id: 'memories', label: 'Memories' },
+  { id: 'story', label: 'Our Story' },
+  { id: 'memories', label: 'Scrapbook' },
   { id: 'reasons', label: 'Reasons' },
   { id: 'letter', label: 'Love Letter' },
   { id: 'cake', label: 'Make a Wish' },
-  { id: 'final', label: 'Final Gift' },
+  { id: 'gift', label: 'Hidden Gift' },
+  { id: 'final', label: 'Finale' },
 ];
 
 export function App() {
@@ -88,10 +92,17 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
+  const handleStartAudio = () => {
+    if (birthdayConfig.music.enabled) {
+      window.dispatchEvent(new Event('birthday-play-audio'));
+      setMusicPlaying(true);
+    }
+  };
+
   const handleOpenSurprise = () => {
     fireConfetti('soft');
     setEntered(true);
-    // Start music ONLY after explicit user interaction
+    // Ensure music is enabled after her interaction
     if (birthdayConfig.music.enabled) {
       setMusicPlaying(true);
     }
@@ -162,6 +173,7 @@ export function App() {
               <WelcomeScreen
                 key={`welcome-${replayKey}`}
                 config={birthdayConfig}
+                onStartAudio={handleStartAudio}
                 onOpen={handleOpenSurprise}
               />
             ) : (
@@ -174,8 +186,10 @@ export function App() {
               >
                 <BirthdayHero
                   config={birthdayConfig}
-                  onContinue={() => handleScrollTo('memories')}
+                  onContinue={() => handleScrollTo('story')}
                 />
+
+                <OurStory config={birthdayConfig} />
 
                 <MemoryGallery config={birthdayConfig} />
 
@@ -189,13 +203,20 @@ export function App() {
                 <BirthdayCake
                   config={birthdayConfig}
                   onWishMade={() => fireConfetti('celebration')}
+                  onContinue={() => handleScrollTo('gift')}
+                />
+
+                <HiddenGift
+                  config={birthdayConfig}
+                  onGiftOpened={() => fireConfetti('celebration')}
                   onContinue={() => handleScrollTo('final')}
                 />
 
                 <FinalSurprise
                   config={birthdayConfig}
-                  onGiftOpened={() => fireConfetti('grand')}
+                  onCelebrate={() => fireConfetti('grand')}
                   onReplay={handleReplay}
+                  reducedMotion={effectiveReducedMotion}
                 />
               </motion.div>
             )}

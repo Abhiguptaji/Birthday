@@ -265,9 +265,9 @@ export function BirthdayCake({
                   <button
                     type="button"
                     onClick={onContinue}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-blush/45 bg-gradient-to-r from-rose-deep via-rose to-[#d75e80] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(199,65,102,0.72)] transition hover:-translate-y-0.5 active:scale-[0.98]"
+                    className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-blush/45 bg-gradient-to-r from-rose-deep via-rose to-[#d75e80] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_14px_34px_-10px_rgba(199,65,102,0.72)] transition hover:-translate-y-0.5 active:scale-[0.98]"
                   >
-                    One Last Surprise
+                    Open Your Hidden Gift
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button

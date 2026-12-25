@@ -7,10 +7,11 @@ import { FloatingHearts } from './FloatingHearts';
 
 interface WelcomeScreenProps {
   config: BirthdayConfig;
+  onStartAudio?: () => void;
   onOpen: () => void;
 }
 
-export function WelcomeScreen({ config, onOpen }: WelcomeScreenProps) {
+export function WelcomeScreen({ config, onStartAudio, onOpen }: WelcomeScreenProps) {
   const [opening, setOpening] = useState(false);
 
   const stars = useMemo(
@@ -29,6 +30,8 @@ export function WelcomeScreen({ config, onOpen }: WelcomeScreenProps) {
   const handleOpenClick = () => {
     if (opening) return;
     setOpening(true);
+    // Start audio synchronously inside the user's tap gesture for iOS Safari / Android Chrome
+    onStartAudio?.();
     window.setTimeout(() => {
       onOpen();
     }, 1150);

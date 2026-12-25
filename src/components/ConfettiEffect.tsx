@@ -195,7 +195,22 @@ export function ConfettiEffect({
   }, [trigger, intensity, originY, reducedMotion]);
 
   useEffect(() => {
+    const onResize = () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      particlesRef.current = [];
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
+      window.removeEventListener('resize', onResize);
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
       }
