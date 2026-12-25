@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, RotateCcw, Sparkles } from 'lucide-react';
+import { Heart, Sparkles } from 'lucide-react';
 import { ROMANTIC_EASE } from '../animations/variants';
 import type { BirthdayConfig } from '../config/birthdayConfig';
 import { FloatingHearts } from './FloatingHearts';
@@ -9,7 +9,6 @@ import { RomanticDivider } from './RomanticDivider';
 interface FinalSurpriseProps {
   config: BirthdayConfig;
   onCelebrate: () => void;
-  onReplay: () => void;
   reducedMotion?: boolean;
 }
 
@@ -26,7 +25,6 @@ interface FinalSurpriseProps {
 export function FinalSurprise({
   config,
   onCelebrate,
-  onReplay,
   reducedMotion = false,
 }: FinalSurpriseProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -231,26 +229,17 @@ export function FinalSurprise({
             {config.finalSurprise.finalWish}
           </p>
           <p className="mt-4 font-script text-3xl text-gold sm:text-4xl">
-            Always yours, {config.myName}
+            Your {config.myName}
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={onCelebrate}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-blush/35 bg-white/10 px-5 py-2.5 text-xs font-medium tracking-wide text-blush-soft transition hover:bg-white/18"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-blush/35 bg-white/10 px-6 py-2.5 text-xs font-medium tracking-wide text-blush-soft transition hover:bg-white/18"
             >
               <Sparkles className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
               More Confetti
-            </button>
-
-            <button
-              type="button"
-              onClick={onReplay}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-gold/45 bg-gradient-to-r from-rose-deep to-rose px-6 py-2.5 text-xs font-semibold tracking-wide text-white shadow-md transition hover:-translate-y-0.5"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              {config.finalSurprise.replayLabel}
             </button>
           </div>
         </motion.div>

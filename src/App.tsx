@@ -37,11 +37,9 @@ export function App() {
   const [motionPaused, setMotionPaused] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [confettiTrigger, setConfettiTrigger] = useState(0);
-  const [confettiClearSignal, setConfettiClearSignal] = useState(0);
   const [confettiIntensity, setConfettiIntensity] = useState<
     'soft' | 'celebration' | 'grand'
   >('celebration');
-  const [replayKey, setReplayKey] = useState(0);
 
   // Sync customizable palette variables from birthdayConfig.ts
   useEffect(() => {
@@ -118,14 +116,6 @@ export function App() {
     });
   };
 
-  const handleReplay = () => {
-    setConfettiClearSignal((s) => s + 1);
-    setEntered(false);
-    setUnlocked(!birthdayConfig.passcode.enabled);
-    setReplayKey((k) => k + 1);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  };
-
   return (
     <MotionConfig reducedMotion={motionPaused ? 'always' : 'user'}>
       <div className={effectiveReducedMotion ? 'motion-paused' : 'motion-active'}>
@@ -144,7 +134,6 @@ export function App() {
 
         <ConfettiEffect
           trigger={confettiTrigger}
-          clearSignal={confettiClearSignal}
           intensity={confettiIntensity}
           originY={confettiIntensity === 'grand' ? 0.52 : 0.48}
           reducedMotion={effectiveReducedMotion}
@@ -165,20 +154,20 @@ export function App() {
           <AnimatePresence mode="wait">
             {!unlocked ? (
               <PasscodeLock
-                key={`passcode-${replayKey}`}
+                key="passcode"
                 config={birthdayConfig}
                 onUnlock={handleUnlockPasscode}
               />
             ) : !entered ? (
               <WelcomeScreen
-                key={`welcome-${replayKey}`}
+                key="welcome"
                 config={birthdayConfig}
                 onStartAudio={handleStartAudio}
                 onOpen={handleOpenSurprise}
               />
             ) : (
               <motion.div
-                key={`story-${replayKey}`}
+                key="story"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.75, ease: ROMANTIC_EASE }}
@@ -215,7 +204,6 @@ export function App() {
                 <FinalSurprise
                   config={birthdayConfig}
                   onCelebrate={() => fireConfetti('grand')}
-                  onReplay={handleReplay}
                   reducedMotion={effectiveReducedMotion}
                 />
               </motion.div>

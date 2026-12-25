@@ -220,15 +220,6 @@ export function LoveReasons({ config }: LoveReasonsProps) {
             );
           })}
         </div>
-
-        <p className="mt-10 text-center text-xs text-ink-muted/85">
-          Currently showing {reasons.length} personal reasons — you can add as many more as
-          you like (even all 100!) inside{' '}
-          <code className="rounded bg-rose/10 px-1.5 py-0.5 text-rose-deep">
-            src/config/birthdayConfig.ts
-          </code>
-          .
-        </p>
       </div>
     </section>
   );

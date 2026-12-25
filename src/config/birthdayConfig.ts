@@ -176,7 +176,7 @@ export interface BirthdayConfig {
 export const birthdayConfig: BirthdayConfig = {
   // [EDIT] Replace with her name & your name
   herName: 'My Love',
-  myName: 'Your Name',
+  myName: 'Lovei',
 
   passcode: {
     enabled: true,
