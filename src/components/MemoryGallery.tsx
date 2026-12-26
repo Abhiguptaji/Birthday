@@ -230,15 +230,6 @@ export function MemoryGallery({ config }: MemoryGalleryProps) {
             );
           })}
         </div>
-
-        <p className="mt-12 text-center text-xs text-ink-muted/85">
-          Tap any Polaroid to open it up close — swipe left or right on your phone to browse.
-          Real photos can be added anytime in{' '}
-          <code className="rounded bg-rose/10 px-1.5 py-0.5 text-rose-deep">
-            src/assets/images/
-          </code>
-          .
-        </p>
       </div>
 
       {/* Native Accessible Modal Lightbox with Mobile Swipe */}
